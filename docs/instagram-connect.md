@@ -34,3 +34,10 @@ curl "https://social.example.com/api/v2/social/connect-sessions/$CONNECT_TOKEN" 
 `completed` شامل `account_id` داخلی و `username` است. `failed` شامل `error_code` است. برای `expired` یا شکست اتصال، کاربر می‌تواند نشست تازه‌ای شروع کند. یک نشست باز حداکثر ۱۵ دقیقه اعتبار دارد. وضعیت قطعی پس از بازگشت از طریق همان API خوانده می‌شود.
 
 این جریان برای Instagram Login و حساب‌های Business و Creator است. برای تست پذیرش staging هر دو مسیر را با حساب آزمایشی حرفه‌ای طی کنید و بازگشت موفق، انصراف و درخواست وضعیت با کلید tenant دیگر را بررسی کنید.
+
+## تست با Postman
+
+1. [کالکشن IG-01](postman/SocialHub-Instagram-IG01.postman_collection.json) را Import کنید. در Collection Variables، مقدار `base_url` را روی origin سرویس و `return_url` را روی صفحهٔ بازگشت HTTPS مشتری بگذارید. origin مقصد باید برای همان tenant در `return_origins` ثبت شده باشد. در یک Environment خصوصی، `api_key` را با کلید tenant در Social Hub تنظیم و همان Environment را فعال کنید.
+2. **01 — Start Instagram connection** را اجرا کنید. درخواست `POST /api/v2/social/connect-sessions` باید `201` بدهد. Postman مقدارهای `connect_token` و `authorize_url` را از پاسخ در کالکشن ذخیره می‌کند.
+3. از پاسخ، `authorize_url` را در مرورگر باز کنید. با حساب حرفه‌ای اینستاگرام وارد شوید و دسترسی را تأیید کنید. Zernio مرورگر را به callback سرویس می‌فرستد و Social Hub آن را به `return_url` هدایت می‌کند. callback را دستی از Postman فراخوانی نکنید.
+4. **02 — Read connection status (after browser authorization)** را اجرا کنید. درخواست `GET /api/v2/social/connect-sessions/{{connect_token}}` باید برای اتصال موفق، `200` با `status: completed`، `account_id` و `username` بدهد. `authorizing` یعنی جریان هنوز کامل نشده است. در حالت `failed`، `error_code` را بخوانید. برای `expired` از مرحلهٔ ۲ یک نشست تازه شروع کنید.

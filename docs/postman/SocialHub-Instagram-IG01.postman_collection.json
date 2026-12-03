@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "Social Hub — Instagram IG-01",
+    "description": "Set api_key in a private Postman environment and configure base_url and return_url in collection variables. Run Start, open authorize_url in a browser and approve on Instagram, then run Read status.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{api_key}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://social.example.com"
+    },
+    {
+      "key": "return_url",
+      "value": "https://customer.example/integrations/instagram/return"
+    },
+    {
+      "key": "connect_token",
+      "value": ""
+    },
+    {
+      "key": "authorize_url",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Start Instagram connection",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v2/social/connect-sessions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platform\": \"instagram\",\n  \"return_url\": \"{{return_url}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"connect_token\");",
+              "pm.collectionVariables.unset(\"authorize_url\");",
+              "pm.test(\"Connection session was created\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "    const session = pm.response.json();",
+              "    pm.collectionVariables.set(\"connect_token\", session.connect_token);",
+              "    pm.collectionVariables.set(\"authorize_url\", session.authorize_url);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — Read connection status (after browser authorization)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v2/social/connect-sessions/{{connect_token}}",
+        "description": "Open authorize_url in your browser and finish Instagram consent before sending this request. A successful connection has status completed and an account_id."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Connection session is readable\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const session = pm.response.json();",
+              "    pm.test(\"Instagram account is connected\", () => {",
+              "        pm.expect(session.status, session.error_code || \"Connection status\").to.eql(\"completed\");",
+              "        pm.expect(session.account_id).to.be.a(\"string\");",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

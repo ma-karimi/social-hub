@@ -7,8 +7,12 @@ from social_hub.infrastructure.db.models.platform_message import PlatformMessage
 from social_hub.infrastructure.db.models.button import ButtonModel
 from social_hub.infrastructure.db.models.interaction_event import InteractionEventModel
 
+from social_hub.infrastructure.db.models.instagram import InstagramAccount, InstagramConnectSession
+
 __all__ = [
     "Base",
+    "InstagramAccount",
+    "InstagramConnectSession",
     "TenantModel",
     "PlatformConnectionModel",
     "PostModel",
